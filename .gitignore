@@ -1,0 +1,13 @@
+# Privacy guard: NEVER commit personal PDF/CSV health reports in root
+/*.pdf
+/*.csv
+
+# Allow only anonymized demo reports in sample_reports/
+!sample_reports/*.pdf
+
+# Python / environment / OS artifacts
+.venv/
+__pycache__/
+*.py[cod]
+.DS_Store
+*.log
