@@ -204,12 +204,17 @@ def _plot_biomarker_trend(trend: BiomarkerTrend, show_forecast: bool = True) -> 
         )
 
     fig.update_layout(
-        title=f"{trend.canonical_name} ({trend.unit}) — {trend.trend_label}",
+        title=dict(
+            text=f"{trend.canonical_name} ({trend.unit}) — {trend.trend_label}",
+            x=0,
+            xanchor="left",
+            font=dict(size=14, color="#9a3412"),
+        ),
         xaxis_title="Report Date",
         yaxis_title=trend.unit,
         height=370,
-        margin=dict(l=20, r=20, t=50, b=20),
-        legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="right", x=1),
+        margin=dict(l=20, r=20, t=58, b=20),
+        legend=dict(orientation="h", yanchor="top", y=-0.18, xanchor="center", x=0.5),
         hovermode="x unified",
     )
     return fig
@@ -471,6 +476,7 @@ with tab1:
                     st.plotly_chart(
                         _plot_mini_sparkline(chosen_kt),
                         use_container_width=True,
+                        config={"displayModeBar": False, "responsive": True},
                         key=f"overview_spark_{idx}_{s.body_system}_{chosen_kt.canonical_name}",
                     )
 
@@ -501,6 +507,7 @@ with tab2:
         st.plotly_chart(
             _plot_biomarker_trend(chosen_trend, show_forecast=show_forecast),
             use_container_width=True,
+            config={"displayModeBar": False, "responsive": True},
             key=f"focused_chart_{chosen_trend.canonical_name}",
         )
 
@@ -520,6 +527,7 @@ with tab2:
                     st.plotly_chart(
                         _plot_biomarker_trend(t, show_forecast=show_forecast),
                         use_container_width=True,
+                        config={"displayModeBar": False, "responsive": True},
                         key=f"all_attr_chart_{i}_{t.canonical_name}",
                     )
 
