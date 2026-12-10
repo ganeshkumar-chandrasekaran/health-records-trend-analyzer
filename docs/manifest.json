@@ -1,0 +1,16 @@
+{
+  "name": "Health Records Trend Analyzer",
+  "short_name": "Health Trends",
+  "description": "100% offline, on-device blood test comparator and trend analyzer.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#fff4eb",
+  "theme_color": "#e85d04",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='36' fill='%23e85d04'/%3E%3Cpath d='M42 132 L78 96 L108 118 L150 62' stroke='white' stroke-width='14' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='150' cy='62' r='10' fill='white'/%3E%3C/svg%3E",
+      "sizes": "192x192",
+      "type": "image/svg+xml"
+    }
+  ]
+}

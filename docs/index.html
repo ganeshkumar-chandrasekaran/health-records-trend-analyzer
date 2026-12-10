@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <meta name="theme-color" content="#e85d04" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <title>Health Records Trend Analyzer (Offline PWA)</title>
+  <link rel="manifest" href="./manifest.json" />
+  <style>
+    :root {
+      --primary: #e85d04;
+      --primary-dark: #c2410c;
+      --soft: #fff4eb;
+      --border: #fdba74;
+      --heading: #9a3412;
+      --text: #1f2937;
+      --muted: #546e7a;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      color: var(--text);
+      background: linear-gradient(180deg, var(--soft) 0%, #ffffff 42%, var(--soft) 100%);
+      min-height: 100vh;
+    }
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 14px;
+    }
+    .hero {
+      background: linear-gradient(90deg, var(--primary) 0%, var(--primary-dark) 100%);
+      color: #fff;
+      padding: 18px 20px;
+      border-radius: 12px;
+      margin-bottom: 14px;
+      box-shadow: 0 4px 12px rgba(232, 93, 4, 0.18);
+    }
+    .hero h1 { margin: 0 0 6px 0; font-size: 1.45rem; }
+    .hero p { margin: 0; font-size: 0.9rem; color: var(--soft); }
+    .privacy-bar {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-left: 5px solid var(--primary);
+      border-radius: 10px;
+      padding: 10px 14px;
+      margin-bottom: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.88rem;
+      color: var(--heading);
+      font-weight: 600;
+    }
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
+      align-items: center;
+    }
+    .btn {
+      background: linear-gradient(180deg, var(--primary) 0%, var(--primary-dark) 100%);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn.secondary {
+      background: #fff;
+      color: var(--heading);
+      border: 1px solid var(--border);
+    }
+    input[type="file"] { display: none; }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .kpi {
+      background: var(--soft);
+      border: 1px solid var(--border);
+      border-left: 5px solid var(--primary);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+    .kpi-label { font-size: 0.78rem; color: var(--heading); font-weight: 600; }
+    .kpi-val { font-size: 1.3rem; font-weight: 700; color: var(--heading); margin-top: 2px; }
+    .tabs {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      border-bottom: 2px solid var(--border);
+      margin-bottom: 14px;
+      padding-bottom: 4px;
+    }
+    .tab-btn {
+      background: transparent;
+      border: none;
+      padding: 8px 14px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+      border-radius: 8px 8px 0 0;
+      white-space: nowrap;
+    }
+    .tab-btn.active {
+      background: var(--primary);
+      color: #fff;
+    }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 12px;
+    }
+    .card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+    .sys-hdr {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .sys-hdr h3 { margin: 0; font-size: 1.05rem; color: var(--heading); }
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 12px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .b-red { background: #ffcdd2; color: #b71c1c; }
+    .b-amber { background: #ffedd5; color: #9a3412; }
+    .b-green { background: #c8e6c9; color: #1b5e20; }
+    .b-gray { background: #eceff1; color: #37474f; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.82rem;
+      margin-top: 6px;
+    }
+    th {
+      background: linear-gradient(180deg, var(--primary) 0%, var(--primary-dark) 100%);
+      color: #fff;
+      text-align: left;
+      padding: 6px 8px;
+      font-weight: 700;
+    }
+    td {
+      padding: 6px 8px;
+      border-bottom: 1px solid #f3e8dd;
+      vertical-align: top;
+    }
+    tr.selectable { cursor: pointer; }
+    tr.selectable:hover { background: var(--soft); }
+    tr.selected-row { background: #ffedd5 !important; font-weight: 600; }
+    .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 8px; }
+    canvas.trend-canvas {
+      width: 100%;
+      height: auto;
+      display: block;
+      margin-top: 8px;
+      border-radius: 8px;
+      border: 1px solid #f3e8dd;
+      background: #fffbf7;
+    }
+    .finding-box {
+      background: var(--soft);
+      border-left: 4px solid var(--primary);
+      padding: 8px 10px;
+      border-radius: 6px;
+      font-size: 0.86rem;
+      margin: 6px 0;
+    }
+    .status-msg { font-size: 0.85rem; color: var(--muted); }
+    @media print {
+      .controls, .tabs, .privacy-bar { display: none !important; }
+      .tab-panel { display: block !important; page-break-inside: avoid; }
+      body { background: #fff; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="hero">
+      <h1>📊 Health Records Comparator & Trend Analyzer</h1>
+      <p>100% Offline Mobile & Desktop PWA — Compare blood test reports, view trends & smart findings even in Airplane Mode.</p>
+    </div>
+
+    <div class="privacy-bar">
+      <span>✈️ Works 100% Offline (Even in Airplane Mode) — Your reports never leave this device.</span>
+      <span id="offlineStatus" class="badge b-green">Ready Offline</span>
+    </div>
+
+    <div class="controls">
+      <label class="btn" for="fileInput">📤 Upload Reports (PDF / CSV)</label>
+      <input id="fileInput" type="file" multiple accept=".pdf,.csv" />
+      <button id="demoBtn" class="btn secondary" type="button">📂 Load Demo Reports</button>
+      <button id="printBtn" class="btn secondary" type="button">📄 Save / Print PDF</button>
+      <button id="csvBtn" class="btn secondary" type="button">⬇️ Export CSV</button>
+      <span id="statusMsg" class="status-msg"></span>
+    </div>
+
+    <div id="kpiGrid" class="kpi-grid"></div>
+
+    <div class="tabs" role="tablist">
+      <button class="tab-btn active" data-tab="overview">📋 Overview</button>
+      <button class="tab-btn" data-tab="trends">📈 All Trends</button>
+      <button class="tab-btn" data-tab="compare">📊 Side-by-Side</button>
+      <button class="tab-btn" data-tab="insights">💡 Clinical Insights</button>
+    </div>
+
+    <div id="tab-overview" class="tab-panel active"></div>
+    <div id="tab-trends" class="tab-panel"></div>
+    <div id="tab-compare" class="tab-panel"></div>
+    <div id="tab-insights" class="tab-panel"></div>
+  </div>
+
+  <script src="./vendor/pdf.min.js"></script>
+  <script src="./app.js"></script>
+  <script>
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      });
+    }
+    function updateNetBadge() {
+      const el = document.getElementById("offlineStatus");
+      if (!navigator.onLine) {
+        el.textContent = "✈️ Airplane / Offline Mode Active";
+        el.className = "badge b-amber";
+      } else {
+        el.textContent = "✅ Cached for Offline Use";
+        el.className = "badge b-green";
+      }
+    }
+    window.addEventListener("online", updateNetBadge);
+    window.addEventListener("offline", updateNetBadge);
+    updateNetBadge();
+  </script>
+</body>
+</html>
