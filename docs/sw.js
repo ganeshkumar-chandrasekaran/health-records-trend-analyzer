@@ -1,4 +1,4 @@
-const CACHE_NAME = "health-trends-pwa-v2";
+const CACHE_NAME = "health-trends-pwa-v3";
 const ASSETS = [
   "./",
   "./index.html",
@@ -22,8 +22,18 @@ self.addEventListener("activate", (event) => {
   );
 });
 
+// Network-first when online so updates appear immediately; instant cache fallback in Airplane Mode
 self.addEventListener("fetch", (event) => {
+  if (event.request.method !== "GET") return;
   event.respondWith(
-    caches.match(event.request).then((cached) => cached || fetch(event.request))
+    fetch(event.request)
+      .then((res) => {
+        if (res && res.ok) {
+          const copy = res.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
+        }
+        return res;
+      })
+      .catch(() => caches.match(event.request))
   );
 });

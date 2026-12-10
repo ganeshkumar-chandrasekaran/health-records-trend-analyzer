@@ -284,18 +284,48 @@ with st.sidebar:
         unsafe_allow_html=True,
     )
 
+    if "uploaded_reports" not in st.session_state:
+        st.session_state["uploaded_reports"] = {}
+    if "uploader_key" not in st.session_state:
+        st.session_state["uploader_key"] = 0
+
     uploaded_files = st.file_uploader(
         "Upload Multiple Health Reports (PDF / CSV)",
         type=["pdf", "csv"],
         accept_multiple_files=True,
-        help="Upload 2 or more blood test reports to compare values and generate AI trends.",
+        key=f"uploader_{st.session_state['uploader_key']}",
+        help="Upload 2 or more blood test reports to compare values and generate trends.",
     )
 
-    use_samples = st.button("📂 Load Sample Reports from Folder", use_container_width=True)
-    if use_samples:
-        st.session_state["use_samples"] = True
     if uploaded_files:
         st.session_state["use_samples"] = False
+        for uf in uploaded_files:
+            if uf.name not in st.session_state["uploaded_reports"]:
+                raw = uf.read()
+                if uf.name.lower().endswith(".pdf"):
+                    st.session_state["uploaded_reports"][uf.name] = parse_pdf_report(raw, uf.name)
+                elif uf.name.lower().endswith(".csv"):
+                    st.session_state["uploaded_reports"][uf.name] = parse_csv_report(raw, uf.name)
+
+    if st.session_state["uploaded_reports"]:
+        st.caption(
+            f"**Loaded ({len(st.session_state['uploaded_reports'])}):** "
+            + ", ".join(st.session_state["uploaded_reports"].keys())
+        )
+
+    col_clear, col_demo = st.columns(2)
+    with col_clear:
+        if st.button("🗑️ Clear All", use_container_width=True):
+            st.session_state["uploaded_reports"] = {}
+            st.session_state["use_samples"] = False
+            st.session_state["uploader_key"] += 1
+            st.rerun()
+    with col_demo:
+        if st.button("📂 Load Demo", use_container_width=True):
+            st.session_state["uploaded_reports"] = {}
+            st.session_state["use_samples"] = True
+            st.session_state["uploader_key"] += 1
+            st.rerun()
 
     st.divider()
     st.subheader("⚙️ Settings")
@@ -320,15 +350,10 @@ st.markdown(
 measurements: List[LabMeasurement] = []
 source_label = ""
 
-if uploaded_files:
-    with st.spinner("Parsing uploaded health reports locally..."):
-        for uf in uploaded_files:
-            raw = uf.read()
-            if uf.name.lower().endswith(".pdf"):
-                measurements.extend(parse_pdf_report(raw, uf.name))
-            elif uf.name.lower().endswith(".csv"):
-                measurements.extend(parse_csv_report(raw, uf.name))
-    source_label = f"{len(uploaded_files)} uploaded report(s)"
+if st.session_state.get("uploaded_reports"):
+    for _fname, _ms in st.session_state["uploaded_reports"].items():
+        measurements.extend(_ms)
+    source_label = f"{len(st.session_state['uploaded_reports'])} uploaded report(s)"
 elif st.session_state.get("use_samples", True):
     with st.spinner("Loading anonymized sample blood test reports..."):
         measurements = _load_workspace_samples()
