@@ -531,6 +531,37 @@ function renderAll(measurements, label) {
 }
 
 // --- Event Wiring ---
+let uploadedMeasurements = [];
+let uploadedFileNames = [];
+
+function renderLoadedFiles() {
+  const el = document.getElementById("loadedFiles");
+  if (!el) return;
+  if (!uploadedFileNames.length) {
+    el.innerHTML = "";
+    return;
+  }
+  el.innerHTML = uploadedFileNames
+    .map((name) => `<span class="badge b-amber">📄 ${name}</span>`)
+    .join("");
+}
+
+function clearAllReports() {
+  uploadedMeasurements = [];
+  uploadedFileNames = [];
+  currentMeasurements = [];
+  currentTrends = [];
+  document.getElementById("fileInput").value = "";
+  document.getElementById("statusMsg").textContent = "Cleared — upload a new set of reports or load demo reports.";
+  renderLoadedFiles();
+  document.getElementById("kpiGrid").innerHTML = "";
+  const emptyCard = `<div class="card"><p style="margin:0;color:var(--muted);">No reports loaded. Tap <b>📤 Upload Reports</b> to add your blood test PDFs, or tap <b>📂 Load Demo Reports</b>.</p></div>`;
+  document.getElementById("tab-overview").innerHTML = emptyCard;
+  document.getElementById("tab-trends").innerHTML = emptyCard;
+  document.getElementById("tab-compare").innerHTML = emptyCard;
+  document.getElementById("tab-insights").innerHTML = emptyCard;
+}
+
 document.querySelectorAll(".tab-btn").forEach((btn) => {
   btn.addEventListener("click", () => {
     document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
@@ -544,20 +575,42 @@ document.getElementById("fileInput").addEventListener("change", async (e) => {
   const files = [...e.target.files];
   if (!files.length) return;
   document.getElementById("statusMsg").textContent = `Parsing ${files.length} report(s) locally...`;
-  const all = [];
+  let addedCount = 0;
   for (const f of files) {
-    if (f.name.toLowerCase().endsWith(".pdf")) {
-      all.push(...(await parsePdfFile(f)));
+    try {
+      if (f.name.toLowerCase().endsWith(".pdf")) {
+        const parsed = await parsePdfFile(f);
+        if (parsed.length) {
+          uploadedMeasurements.push(...parsed);
+          if (!uploadedFileNames.includes(f.name)) uploadedFileNames.push(f.name);
+          addedCount += parsed.length;
+        }
+      }
+    } catch (err) {
+      console.error("Failed to parse", f.name, err);
     }
   }
-  if (!all.length) {
+  e.target.value = "";
+  if (!uploadedMeasurements.length) {
     document.getElementById("statusMsg").textContent = "No recognizable lab biomarkers found in uploaded files.";
     return;
   }
-  renderAll(all, `${files.length} uploaded report(s) analyzed locally`);
+  renderLoadedFiles();
+  renderAll(uploadedMeasurements, `${uploadedFileNames.length} uploaded report(s) analyzed locally`);
+  // Ensure Overview tab is visible and scroll smoothly to results
+  document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+  document.querySelectorAll(".tab-panel").forEach((p) => p.classList.remove("active"));
+  document.querySelector('.tab-btn[data-tab="overview"]').classList.add("active");
+  document.getElementById("tab-overview").classList.add("active");
 });
 
+document.getElementById("clearBtn").addEventListener("click", clearAllReports);
+
 document.getElementById("demoBtn").addEventListener("click", () => {
+  uploadedMeasurements = [];
+  uploadedFileNames = [];
+  document.getElementById("fileInput").value = "";
+  renderLoadedFiles();
   renderAll(getDemoMeasurements(), "Anonymized Demo Reports (May, Sep, Oct 2026)");
 });
 

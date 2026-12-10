@@ -216,11 +216,13 @@
     <div class="controls">
       <label class="btn" for="fileInput">📤 Upload Reports (PDF / CSV)</label>
       <input id="fileInput" type="file" multiple accept=".pdf,.csv" />
+      <button id="clearBtn" class="btn secondary" type="button">🗑️ Clear All</button>
       <button id="demoBtn" class="btn secondary" type="button">📂 Load Demo Reports</button>
       <button id="printBtn" class="btn secondary" type="button">📄 Save / Print PDF</button>
       <button id="csvBtn" class="btn secondary" type="button">⬇️ Export CSV</button>
       <span id="statusMsg" class="status-msg"></span>
     </div>
+    <div id="loadedFiles" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px;"></div>
 
     <div id="kpiGrid" class="kpi-grid"></div>
 
